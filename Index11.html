@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Loza ❤️</title>
+    <!-- مكتبة الألعاب النارية والقلوب -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0d0e15;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        /* كروت التصميم */
+        .card-wow {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 25px;
+            padding: 25px 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .title-glow {
+            font-size: 1.3rem;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3, #ffeaa7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .sub-text {
+            color: #aaa;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        /* المدخلات والأزرار */
+        .app-input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            text-align: center;
+        }
+
+        .app-input:focus {
+            border-color: #ff758c;
+            box-shadow: 0 0 10px rgba(255, 117, 140, 0.3);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            transition: 0.2s;
+        }
+
+        .btn-main:active { transform: scale(0.97); }
+
+        /* الشاشات والمراحل */
+        .page { display: none; animation: fadeIn 0.4s ease forwards; }
+        .page.active { display: block; }
+
+        .error-msg {
+            color: #ff4757;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+            line-height: 1.4;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .success-box {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 117, 140, 0.2);
+            border: 1px solid #ff758c;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        /* العداد */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .time-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .time-num { font-size: 1.3rem; font-weight: bold; color: #ffeaa7; }
+        .time-label { font-size: 0.75rem; color: #aaa; }
+
+        /* الأسئلة */
+        .question-step { display: none; }
+        .question-step.active { display: block; }
+        .answer-textarea {
+            width: 100%; height: 90px; padding: 10px;
+            border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: #fff;
+            resize: none; text-align: right; margin-bottom: 10px;
+            outline: none;
+        }
+
+        /* حاوية الخربشة Scratch Card */
+        .scratch-container {
+            position: relative;
+            width: 100%;
+            min-height: 180px;
+            margin-top: 15px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 117, 140, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .secret-message {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #ffeaa7;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* شريط التنقل السفلي */
+        .nav-bar {
+            display: flex; gap: 10px; margin-top: 15px;
+        }
+        .btn-nav {
+            flex: 1; padding: 12px; border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white; font-weight: bold; cursor: pointer;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- 🔒 1. شاشة تسجيل الدخول -->
+        <div id="login-page" class="page active">
+            <div class="card-wow">
+                <div style="font-size: 3rem; margin-bottom: 10px;" id="login-icon">🔐</div>
+                <h2 style="color: #ff758c; margin-bottom: 10px; font-size: 1.2rem;">خلي بالك وانتي داخله عشان ههكرك</h2>
+                <p class="sub-text">لو كتبتي حاجه غلط هديتك هتبوظ .. ركزي ✨</p>
+                
+                <input type="text" id="username" class="app-input" placeholder="اكتبي ال user name فكري شويه ممكن يكون ايه" autocomplete="off">
+                <input type="password" id="password" class="app-input" placeholder="فكري كمان ممكن يكون ايه ال Password">
+                
+                <div id="error-msg" class="error-msg"></div>
+                <div id="success-msg" class="success-box"></div>
+                
+                <button id="login-btn" class="btn-main">دخول ✨</button>
+            </div>
+        </div>
+
+        <!-- 🏠 2. الصفحة الأولى: العداد والترحيب -->
+        <div id="page-1" class="page">
+            <div class="card-wow">
+                <h1 class="title-glow">Happy Birthday ya a7la loza fel donia❤️</h1>
+                <p class="sub-text">مش قادر اكون معاكي ولا اديلك هديه ماديه، ف عملت ده بتعب وحب عشان تحسي اني جمبك 🤝.</p>
+            </div>
+
+            <div class="card-wow">
+                <h3 style="color: #ff758c; font-size: 0.95rem;">⏳ منوّرة حياتي ومحلية دنيتي بقالك:</h3>
+                <div class="timer-grid">
+                    <div class="time-box"><div class="time-num" id="days-count">0</div><div class="time-label">يوم</div></div>
+                    <div class="time-box"><div class="time-num" id="hours-count">0</div><div class="time-label">ساعة</div></div>
+                    <div class="time-box"><div class="time-num" id="mins-count">0</div><div class="time-label">دقيقة</div></div>
+                    <div class="time-box"><div class="time-num" id="secs-count" style="color: #ff758c;">0</div><div class="time-label">ثانية ✨</div></div>
+                </div>
+            </div>
+
+            <div class="card-wow">
+                <button class="btn-main" onclick="triggerConfetti()">شوية حركات هنا✨</button>
+            </div>
+
+            <button class="btn-main" onclick="goToPage('page-2')">دوسي هنا ويلا بينا ➔</button>
+        </div>
+
+        <!-- ❓ 3. الصفحة الثانية: لعبة الأسئلة والصراحة -->
+        <div id="page-2" class="page">
+            <div class="card-wow">
+                <h2 class="title-glow">شوية أسئلة على السريع 🤫</h2>
+                <p class="sub-text">خلي بالك هشوف إجاباتك كلها لو حطيتي حاجه غلط هنفخكككك ولو في اكتر من اجابه حطيها! 😂❤️</p>
+
+                <div class="question-step active" id="step-1">
+                    <div style="color: #ffeaa7; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 1: ايه اكتر اسم بحب اندهلك بيه؟🤭</div>
+                    <textarea class="answer-textarea" id="ans-1" placeholder="اكتبي الإجابة بصراحة هنا..."></textarea>
+                    <button class="btn-main" onclick="nextQuestion(2)">السؤال اللي بعده ➔</button>
+                </div>
+
+                <div class="question-step" id="step-2">
+                    <div style="color: #ffeaa7; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 2: طب ايه اكتر اسم بتحبي تندهيني بيه  ؟🤭</div>
+                    <textarea class="answer-textarea" id="ans-2" placeholder="اكتبي الإجابة بصراحة هنا..."></textarea>
+                    <button class="btn-main" onclick="nextQuestion(3)">السؤال اللي بعده ➔</button>
+                </div>
+
+                <div class="question-step" id="step-3">
+                    <div style="color: #ffeaa7; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 3: اكتر حاجة قولتلك عليها خليتك تضحكي اوي . ؟🙄</div>
+                    <textarea class="answer-textarea" id="ans-3" placeholder="اكتبي الإجابة بصراحة هنا..."></textarea>
+                    <button class="btn-main" onclick="nextQuestion(4)">السؤال اللي بعده ➔</button>
+                </div>
+
+                <div class="question-step" id="step-4">
+                    <div style="color: #ffeaa7; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 4: لو مكنتش دي هديتي ليكي ف عيد ميلادك تحبي تكون ايه غير كده؟ 🎁</div>
+                    <textarea class="answer-textarea" id="ans-4" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-main" onclick="nextQuestion(5)">السؤال اللي بعده ➔</button>
+                </div>
+
+                <div class="question-step" id="step-5">
+                    <div style="color: #ffeaa7; margin-bottom: 12px; font-size: 0.95rem;">❓ السؤال 5: كلمة نفسك تقوليهالي من زمان ومكسوفة مع اني عارف مبقيتيش تتكسفي مني؟ ❤️</div>
+                    <textarea class="answer-textarea" id="ans-5" placeholder="اكتبي الإجابة هنا..."></textarea>
+                    <button class="btn-main" onclick="saveAnswers()">حفظ وبعت الإجابات ❤️</button>
+                </div>
+
+                <div id="answers-saved-msg" class="success-box" style="margin-top: 10px; font-size: 0.85rem; color: #2ed573; border-color: #2ed573;">
+                    اجاباتك كلها عندي هدخل اشوفها 😉✨
+                </div>
+            </div>
+
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-1')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-3')">التالي ➔</button>
+            </div>
+        </div>
+
+        <!-- ✍️ 4. الصفحة الثالثة: أمنياتك ورسائلك -->
+        <div id="page-3" class="page">
+            <div class="card-wow">
+                <h2 class="title-glow">✍️ أمنياتك ورسائلك</h2>
+                <p class="sub-text">اكتبي هنا أي أمنية أو كلمة في بالك، وهبقي ادخل ابص عليها:</p>
+                <textarea class="answer-textarea" id="wish-input" placeholder="اكتبي أمنيتك هنا..."></textarea>
+                <button class="btn-main" onclick="saveWish()">لو خلصتي دوسي هنا✨</button>
+                <div id="wish-saved" class="success-box" style="font-size:0.85rem; color:#2ed573; border-color: #2ed573;">هدخل اشوفها حالاااااا ❤️</div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-2')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-4')">التالي ➔</button>
+            </div>
+        </div>
+
+        <!-- 🎙️ 5. الصفحة الرابعة: التسجيل الصوتي -->
+        <div id="page-4" class="page">
+            <div class="card-wow">
+                <h2 class="title-glow">🎙️ message leky b soty 3shan el hdia tkml</h2>
+                <p class="sub-text">دوسي وافتحيها يلا📻</p>
+                <audio id="voice-record" controls style="width: 100%; margin-top: 10px;">
+                    <source src="voice.mp3" type="audio/mpeg">
+                    لو مشتغلش يبقي موبايلك بايظ بقي مليش فيه.
+                </audio>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-3')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-5')">التالي ➔</button>
+            </div>
+        </div>
+
+        <!-- 🔦 6. الصفحة الخامسة: الرسالة السرية مع الخربشة -->
+        <div id="page-5" class="page">
+            <div class="card-wow">
+                <h2 class="title-glow">🔦 secret message</h2>
+                <p class="sub-text">خربشي المكان الرمادي ده بصباعك عشان تشوفي الرسالة 👀✨</p>
+                
+                <div class="scratch-container">
+                    <div class="secret-message">
+                        "وجودك في حياتي مش مجرد صدفة، وجودك هو أحلى وأجمل حاجة حصلتلي في عمري كله.. B7bk awiiiii ya mozty ❤️"
+                    </div>
+                    <canvas id="scratch-canvas"></canvas>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <button class="btn-nav" onclick="goToPage('page-4')">السابق ↩</button>
+                <button class="btn-nav" onclick="goToPage('page-1')">البداية 🔄</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const voiceRecord = document.getElementById('voice-record');
+
+        // --- 1. شاشة تسجيل الدخول ---
+        const CORRECT_USER = "loza";
+        const CORRECT_PASS = "mino";
+        const errorMessages = [
+            "غلط يا سكرتي فكري كمان مره ❌",
+            "ya lozaaaa el hedia hatboz kdaaaa 😜",
+            "شكل الهكر هيشتغل بجد بقى.. ! 😈",
+            "طيب هسهلها عليكي شويه .. اكتبي فوق اسم الدلع بتاعك 😂",
+            "يوووووه انتي مش عارفه حاجه خاااالص ... حطي تحت اسم دلعي😡"
+        ];
+        const extraErrorMsg = "لا خلاص ان مش هساعدك تاني عملت اللي عليا وزياده كده ده انتي طماااااعه 🙂🙂🙂";
+        let errorCount = 0;
+
+        document.getElementById('login-btn').addEventListener('click', checkLogin);
+
+        function checkLogin() {
+            const userIn = document.getElementById('username').value.trim().toLowerCase();
+            const passIn = document.getElementById('password').value.trim().toLowerCase();
+            const errorMsg = document.getElementById('error-msg');
+            const successMsg = document.getElementById('success-msg');
+
+            if (userIn === CORRECT_USER && passIn === CORRECT_PASS) {
+                errorMsg.style.display = 'none';
+                document.getElementById('login-btn').style.display = 'none';
+                document.getElementById('login-icon').innerText = "🥳❤️";
+
+                successMsg.innerText = "اووووووف اخيراااااا ضيعتي وقت كتير يا moza ❤️";
+                successMsg.style.display = 'block';
+
+                triggerConfetti();
+
+                setTimeout(() => {
+                    goToPage('page-1');
+                }, 2500);
+            } else {
+                let currentMsg = (errorCount < errorMessages.length) ? errorMessages[errorCount] : extraErrorMsg;
+                errorMsg.innerText = currentMsg;
+                errorMsg.style.display = 'block';
+                errorMsg.style.animation = 'none';
+                errorMsg.offsetHeight; 
+                errorMsg.style.animation = null;
+                errorCount++;
+            }
+        }
+
+        // --- 2. التنقل بين الصفحات ---
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+
+            if (pageId !== 'page-4' && !voiceRecord.paused) {
+                voiceRecord.pause();
+            }
+
+            if (pageId === 'page-5') {
+                initScratchCard();
+            }
+        }
+
+        // --- 3. العداد الحي ---
+        const startDate = new Date(2025, 10, 11, 0, 0, 0);
+        function updateCounter() {
+            const diff = new Date() - startDate;
+            if (diff > 0) {
+                document.getElementById('days-count').innerText = Math.floor(diff / (1000 * 60 * 60 * 24)).toLocaleString();
+                document.getElementById('hours-count').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById('mins-count').innerText = Math.floor((diff / (1000 * 60)) % 60);
+                document.getElementById('secs-count').innerText = Math.floor((diff / 1000) % 60);
+            }
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        // --- 4. الأسئلة والتخزين ---
+        function nextQuestion(stepNum) {
+            const prevStep = stepNum - 1;
+            localStorage.setItem('ans_' + prevStep, document.getElementById('ans-' + prevStep).value);
+            document.querySelectorAll('.question-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + stepNum).classList.add('active');
+        }
+
+        function saveAnswers() {
+            localStorage.setItem('ans_1', document.getElementById('ans-1').value);
+            localStorage.setItem('ans_2', document.getElementById('ans-2').value);
+            localStorage.setItem('ans_3', document.getElementById('ans-3').value);
+            localStorage.setItem('ans_4', document.getElementById('ans-4').value);
+            localStorage.setItem('ans_5', document.getElementById('ans-5').value);
+            document.getElementById('answers-saved-msg').style.display = 'block';
+            triggerConfetti();
+        }
+
+        function saveWish() {
+            localStorage.setItem('user_wish', document.getElementById('wish-input').value);
+            document.getElementById('wish-saved').style.display = 'block';
+            triggerConfetti();
+        }
+
+        // --- 5. تأثيرات الاحتفال ---
+        function triggerConfetti() {
+            confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+        }
+
+        // --- 6. إعداد كارت الخربشة Scratch Card ---
+        function initScratchCard() {
+            const canvas = document.getElementById('scratch-canvas');
+            const container = canvas.parentElement;
+
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#2c304d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = 'bold 16px Segoe UI, sans-serif';
+            ctx.fillStyle = '#ff758c';
+            ctx.textAlign = 'center';
+            ctx.fillText('✨ خربشي بصباعك هنا ✨', canvas.width / 2, canvas.height / 2);
+
+            let isDrawing = false;
+
+            function scratch(e) {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2, false);
+                ctx.fill();
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
+
+            window.addEventListener('mouseup', () => isDrawing = false);
+            window.addEventListener('touchend', () => isDrawing = false);
+
+            canvas.addEventListener('mousemove', scratch);
+            canvas.addEventListener('touchmove', scratch);
+        }
+    </script>
+</body>
+</html>
